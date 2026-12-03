@@ -14,11 +14,6 @@ return {
     dependencies = {
       "saghen/blink.lib",
       "rafamadriz/friendly-snippets",
-      {
-        "L3MON4D3/LuaSnip",
-        version = "v2.*",
-        build = "make install_jsregexp",
-      },
       "fang2hou/blink-copilot",
     },
 
@@ -30,11 +25,11 @@ return {
         ["<C-k>"] = { "select_prev", "fallback" },
         ["<C-j>"] = { "select_next", "fallback" },
         ["<C-e>"] = { "cancel", "fallback" },
+        ["<Tab>"] = { "snippet_forward", "fallback" },
+        ["<S-Tab>"] = { "snippet_backward", "fallback" },
         ["<CR>"] = { "accept", "fallback" },
         ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
       },
-
-      snippets = { preset = "luasnip" },
 
       completion = {
         documentation = { auto_show = true, auto_show_delay_ms = 200 },

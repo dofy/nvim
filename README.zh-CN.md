@@ -16,15 +16,16 @@ Telescope 加 Catppuccin 主题，开箱即用，针对 Web 与 Python 开发做
 - 🌳 **Treesitter** — 语法高亮与增量选择，外加基于 Treesitter 的文本对象
 - 🔭 **Telescope** — 文件、实时 grep、LSP 符号、todo 的模糊查找
 - 🎨 **Catppuccin** 主题、`lualine` 状态栏、`alpha` 启动页、`which-key` 提示与缩进线
-- 🧹 **保存时格式化与 lint** — `conform.nvim`（prettier / stylua / isort /
+- 🧹 **保存时格式化与 lint** — `conform.nvim`（prettier / stylua / Ruff / isort /
   black）与 `nvim-lint`（eslint_d / pylint）
 - 💾 **自动会话** — 按项目目录恢复工作区
 - 🔧 通过 `gitsigns` 与 `lazygit` 集成 Git
 
 ## 环境要求
 
-- **Neovim** 0.10 或更高版本
-- **git**
+- **Neovim** 0.12 或更高版本
+- **git**, **Python 3** (`venv`, `pip`)
+- **tree-sitter CLI** ≥ 0.26.1, **make**, **C 编译器**, **curl**, **tar**
 - 一款 **Nerd Font**（用于图标；配置假定你的终端已设置）
 - **真彩色终端**（iTerm2、WezTerm、Kitty 等）—— `termguicolors` 所必需
 - **ripgrep**（`rg`）—— Telescope 实时 grep 所需
@@ -73,12 +74,12 @@ init.lua
 
 | 类别 | 插件 |
 | --- | --- |
-| 补全 | blink.cmp |
+| 补全 | blink.cmp, friendly-snippets |
 | LSP | nvim-lspconfig、mason.nvim、mason-lspconfig、mason-tool-installer |
 | 语法 | nvim-treesitter、nvim-treesitter-textobjects |
 | 文件与搜索 | nvim-tree、telescope.nvim |
 | 格式化与 lint | conform.nvim、nvim-lint |
-| 界面 | catppuccin、lualine、alpha、dressing、indent-blankline、which-key |
+| 界面 | catppuccin、lualine、alpha、telescope-ui-select.nvim、indent-blankline、which-key |
 | 编辑 | autopairs、substitute.nvim、todo-comments、trouble.nvim |
 | Git | gitsigns、lazygit |
 | 会话与其他 | auto-session |
@@ -142,14 +143,14 @@ leader 键为 `<Space>`。下面是速查表；按 `<leader>` 或 `g` 稍候，`
 `cssls`、`tailwindcss`、`svelte`、`lua_ls`、`graphql`、`emmet_ls`、`prismals`、
 `pyright`。
 
-**工具**（经 `mason-tool-installer` 自动安装）：`prettier`、`stylua`、`isort`、
+**工具**（经 `mason-tool-installer` 自动安装）：`prettier`、`stylua`、`ruff`、`isort`、
 `black`、`pylint`、`eslint_d`。
 
 **格式化** —— `conform.nvim`，保存时自动运行（手动：`<leader>fo`）：
 
 - JS / TS / CSS / HTML / JSON / YAML / Markdown / GraphQL → prettier
 - Lua → stylua（2 空格缩进）
-- Python → isort + black
+- Python 默认使用 isort 和 Black。项目在 `pyproject.toml` 中声明 `[tool.ruff.format]`，或在 `ruff.toml`、`.ruff.toml` 中声明 `[format]` 后，保存时由 Ruff 排序导入并格式化。只配置 Ruff lint 的项目继续使用默认格式化器。
 
 **Lint** —— `nvim-lint`，在进入 / 保存 / 离开插入模式时触发（手动：`<leader>ll`）：
 

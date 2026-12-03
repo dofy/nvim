@@ -23,15 +23,16 @@ développement web et Python.
 - 🎨 Thème **Catppuccin**, barre de statut `lualine`, tableau de bord `alpha`,
   aides `which-key` et guides d'indentation
 - 🧹 **Formatage et lint à la sauvegarde** — `conform.nvim` (prettier / stylua /
-  isort / black) et `nvim-lint` (eslint_d / pylint)
+  Ruff / isort / black) et `nvim-lint` (eslint_d / pylint)
 - 💾 **Session automatique** — restaure votre espace de travail par répertoire de
   projet
 - 🔧 Intégration Git via `gitsigns` et `lazygit`
 
 ## Prérequis
 
-- **Neovim** 0.10 ou plus récent
-- **git**
+- **Neovim** 0.12 ou plus récent
+- **git**, **Python 3** (`venv`, `pip`)
+- **tree-sitter CLI** ≥ 0.26.1, **make**, **compilateur C**, **curl**, **tar**
 - Une **Nerd Font** (pour les icônes ; la configuration suppose qu'elle est
   définie dans votre terminal)
 - Un **terminal true color** (iTerm2, WezTerm, Kitty, etc.) — requis pour
@@ -84,12 +85,12 @@ table de spec lazy.nvim — elle est importée automatiquement.
 
 | Catégorie | Plugins |
 | --- | --- |
-| Complétion | blink.cmp |
+| Complétion | blink.cmp, friendly-snippets |
 | LSP | nvim-lspconfig, mason.nvim, mason-lspconfig, mason-tool-installer |
 | Syntaxe | nvim-treesitter, nvim-treesitter-textobjects |
 | Fichiers et recherche | nvim-tree, telescope.nvim |
 | Formatage et lint | conform.nvim, nvim-lint |
-| Interface | catppuccin, lualine, alpha, dressing, indent-blankline, which-key |
+| Interface | catppuccin, lualine, alpha, telescope-ui-select.nvim, indent-blankline, which-key |
 | Édition | autopairs, substitute.nvim, todo-comments, trouble.nvim |
 | Git | gitsigns, lazygit |
 | Session et divers | auto-session |
@@ -154,13 +155,13 @@ La touche leader est `<Space>`. Ceci est une référence rapide ; appuyez sur
 `emmet_ls`, `prismals`, `pyright`.
 
 **Outils** (installés automatiquement via `mason-tool-installer`) : `prettier`,
-`stylua`, `isort`, `black`, `pylint`, `eslint_d`.
+`stylua`, `ruff`, `isort`, `black`, `pylint`, `eslint_d`.
 
 **Formatage** — `conform.nvim`, exécuté à la sauvegarde (manuel : `<leader>fo`) :
 
 - JS / TS / CSS / HTML / JSON / YAML / Markdown / GraphQL → prettier
 - Lua → stylua (indentation de 2 espaces)
-- Python → isort + black
+- Python utilise isort et Black par défaut. Pour trier les imports et formater avec Ruff, déclarez `[tool.ruff.format]` dans `pyproject.toml` ou `[format]` dans `ruff.toml` ou `.ruff.toml`. Une configuration Ruff limitée au lint conserve les outils de formatage par défaut.
 
 **Lint** — `nvim-lint`, déclenché à l'entrée / la sauvegarde / la sortie du mode
 insertion (manuel : `<leader>ll`) :

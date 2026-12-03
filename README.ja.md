@@ -22,15 +22,16 @@ Treesitter、Telescope、Catppuccin テーマを同梱し、Web および Python
 - 🔭 **Telescope** — ファイル、ライブ grep、LSP シンボル、todo のあいまい検索
 - 🎨 **Catppuccin** テーマ、`lualine` ステータスライン、`alpha` ダッシュボード、
   `which-key` ヒント、インデントガイド
-- 🧹 **保存時のフォーマットと lint** — `conform.nvim`（prettier / stylua / isort /
+- 🧹 **保存時のフォーマットと lint** — `conform.nvim`（prettier / stylua / Ruff / isort /
   black）と `nvim-lint`（eslint_d / pylint）
 - 💾 **自動セッション** — プロジェクトディレクトリごとにワークスペースを復元
 - 🔧 `gitsigns` と `lazygit` による Git 連携
 
 ## 必要環境
 
-- **Neovim** 0.10 以上
-- **git**
+- **Neovim** 0.12 以上
+- **git**, **Python 3** (`venv`, `pip`)
+- **tree-sitter CLI** ≥ 0.26.1, **make**, **C コンパイラ**, **curl**, **tar**
 - **Nerd Font**（アイコン用。ターミナルで設定済みであることを前提とします）
 - **トゥルーカラー対応ターミナル**（iTerm2、WezTerm、Kitty など）—— `termguicolors`
   に必要
@@ -81,12 +82,12 @@ lazy.nvim の spec テーブルを返します —— 自動的に読み込ま�
 
 | カテゴリ | プラグイン |
 | --- | --- |
-| 補完 | blink.cmp |
+| 補完 | blink.cmp, friendly-snippets |
 | LSP | nvim-lspconfig、mason.nvim、mason-lspconfig、mason-tool-installer |
 | シンタックス | nvim-treesitter、nvim-treesitter-textobjects |
 | ファイルと検索 | nvim-tree、telescope.nvim |
 | フォーマットと lint | conform.nvim、nvim-lint |
-| UI | catppuccin、lualine、alpha、dressing、indent-blankline、which-key |
+| UI | catppuccin、lualine、alpha、telescope-ui-select.nvim、indent-blankline、which-key |
 | 編集 | autopairs、substitute.nvim、todo-comments、trouble.nvim |
 | Git | gitsigns、lazygit |
 | セッションとその他 | auto-session |
@@ -151,13 +152,13 @@ leader キーは `<Space>` です。以下はクイックリファレンスで�
 `prismals`、`pyright`。
 
 **ツール**（`mason-tool-installer` により自動インストール）：`prettier`、
-`stylua`、`isort`、`black`、`pylint`、`eslint_d`。
+`stylua`、`ruff`、`isort`、`black`、`pylint`、`eslint_d`。
 
 **フォーマット** —— `conform.nvim`、保存時に実行（手動：`<leader>fo`）：
 
 - JS / TS / CSS / HTML / JSON / YAML / Markdown / GraphQL → prettier
 - Lua → stylua（2 スペースインデント）
-- Python → isort + black
+- Python の既定は isort と Black です。`pyproject.toml` に `[tool.ruff.format]`、または `ruff.toml`・`.ruff.toml` に `[format]` を定義すると、Ruff がインポートの並べ替えと整形を行います。Ruff を lint にだけ使うプロジェクトでは既定のフォーマッターを使います。
 
 **Lint** —— `nvim-lint`、入力 / 保存 / 挿入モード終了時に実行（手動：`<leader>ll`）：
 

@@ -34,14 +34,14 @@ init.lua
 
 Servers auto-installed via `mason-lspconfig`: `ts_ls`, `denols`, `html`, `cssls`, `tailwindcss`, `svelte`, `lua_ls`, `graphql`, `emmet_ls`, `prismals`, `pyright`
 
-Tools auto-installed via `mason-tool-installer`: `prettier`, `stylua`, `isort`, `black`, `pylint`, `eslint_d`
+Tools auto-installed via `mason-tool-installer`: `prettier`, `stylua`, `ruff`, `isort`, `black`, `pylint`, `eslint_d`
 
 ## Formatting & Linting
 
 - **Formatting**: `conform.nvim` — runs on save automatically; manual trigger: `<leader>fo`
   - JS/TS/CSS/HTML/JSON/YAML/Markdown/GraphQL → prettier
   - Lua → stylua (config: `lua/custom/.stylua.toml`, 2-space indent)
-  - Python → isort + black
+  - Python defaults to isort + Black. Projects declaring `[tool.ruff.format]` in pyproject.toml or `[format]` in ruff.toml / .ruff.toml use Ruff for import sorting and formatting.
 - **Linting**: `nvim-lint` — triggers on BufEnter/BufWritePost/InsertLeave; manual: `<leader>ll`
   - JS/TS/Svelte → eslint_d; Python → pylint
 

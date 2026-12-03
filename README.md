@@ -22,15 +22,16 @@ development.
 - 🔭 **Telescope** — fuzzy finding for files, live grep, LSP symbols, and todos
 - 🎨 **Catppuccin** theme, `lualine` statusline, `alpha` dashboard, `which-key`
   hints, and indent guides
-- 🧹 **Format & lint on save** — `conform.nvim` (prettier / stylua / isort /
+- 🧹 **Format & lint on save** — `conform.nvim` (prettier / stylua / Ruff / isort /
   black) and `nvim-lint` (eslint_d / pylint)
 - 💾 **Auto session** — restore your workspace per project directory
 - 🔧 Git integration via `gitsigns` and `lazygit`
 
 ## Requirements
 
-- **Neovim** 0.10 or newer
-- **git**
+- **Neovim** 0.12 or newer
+- **git**, **Python 3** (`venv`, `pip`)
+- **tree-sitter CLI** ≥ 0.26.1, **make**, **C compiler**, **curl**, **tar**
 - A **Nerd Font** (for icons; the config assumes one is set in your terminal)
 - A **true-color terminal** (iTerm2, WezTerm, Kitty, etc.) — required for
   `termguicolors`
@@ -80,12 +81,12 @@ spec table — it is auto-imported.
 
 | Category | Plugins |
 | --- | --- |
-| Completion | blink.cmp |
+| Completion | blink.cmp, friendly-snippets |
 | LSP | nvim-lspconfig, mason.nvim, mason-lspconfig, mason-tool-installer |
 | Syntax | nvim-treesitter, nvim-treesitter-textobjects |
 | Files & search | nvim-tree, telescope.nvim |
 | Format & lint | conform.nvim, nvim-lint |
-| UI | catppuccin, lualine, alpha, dressing, indent-blankline, which-key |
+| UI | catppuccin, lualine, alpha, telescope-ui-select.nvim, indent-blankline, which-key |
 | Editing | autopairs, substitute.nvim, todo-comments, trouble.nvim |
 | Git | gitsigns, lazygit |
 | Session & misc | auto-session |
@@ -150,13 +151,13 @@ wait for `which-key` to show the full list.
 `prismals`, `pyright`.
 
 **Tools** (auto-installed via `mason-tool-installer`): `prettier`, `stylua`,
-`isort`, `black`, `pylint`, `eslint_d`.
+`ruff`, `isort`, `black`, `pylint`, `eslint_d`.
 
 **Formatting** — `conform.nvim`, runs on save (manual: `<leader>fo`):
 
 - JS / TS / CSS / HTML / JSON / YAML / Markdown / GraphQL → prettier
 - Lua → stylua (2-space indent)
-- Python → isort + black
+- Python uses isort and Black by default. To use Ruff for import sorting and formatting, declare `[tool.ruff.format]` in `pyproject.toml` or `[format]` in `ruff.toml` or `.ruff.toml`. A lint-only Ruff configuration keeps the default formatters.
 
 **Linting** — `nvim-lint`, triggers on enter / save / leaving insert (manual:
 `<leader>ll`):

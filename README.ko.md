@@ -19,15 +19,16 @@ Lua로 작성하고 [lazy.nvim](https://github.com/folke/lazy.nvim)으로 관리
 - 🔭 **Telescope** — 파일, 실시간 grep, LSP 심볼, todo에 대한 퍼지 검색
 - 🎨 **Catppuccin** 테마, `lualine` 상태 표시줄, `alpha` 대시보드, `which-key` 힌트,
   들여쓰기 가이드
-- 🧹 **저장 시 포맷팅과 lint** — `conform.nvim`(prettier / stylua / isort / black)과
+- 🧹 **저장 시 포맷팅과 lint** — `conform.nvim`(prettier / stylua / Ruff / isort / black)과
   `nvim-lint`(eslint_d / pylint)
 - 💾 **자동 세션** — 프로젝트 디렉터리별로 작업 공간을 복원
 - 🔧 `gitsigns`와 `lazygit`을 통한 Git 통합
 
 ## 요구 사항
 
-- **Neovim** 0.10 이상
-- **git**
+- **Neovim** 0.12 이상
+- **git**, **Python 3** (`venv`, `pip`)
+- **tree-sitter CLI** ≥ 0.26.1, **make**, **C 컴파일러**, **curl**, **tar**
 - **Nerd Font**(아이콘용. 터미널에 설정되어 있다고 가정합니다)
 - **트루컬러 터미널**(iTerm2, WezTerm, Kitty 등) — `termguicolors`에 필요
 - **ripgrep**(`rg`) — Telescope 실시간 grep에 필요
@@ -76,12 +77,12 @@ spec 테이블을 반환하면 됩니다 — 자동으로 임포트됩니다.
 
 | 분류 | 플러그인 |
 | --- | --- |
-| 자동완성 | blink.cmp |
+| 자동완성 | blink.cmp, friendly-snippets |
 | LSP | nvim-lspconfig, mason.nvim, mason-lspconfig, mason-tool-installer |
 | 구문 | nvim-treesitter, nvim-treesitter-textobjects |
 | 파일과 검색 | nvim-tree, telescope.nvim |
 | 포맷팅과 lint | conform.nvim, nvim-lint |
-| UI | catppuccin, lualine, alpha, dressing, indent-blankline, which-key |
+| UI | catppuccin, lualine, alpha, telescope-ui-select.nvim, indent-blankline, which-key |
 | 편집 | autopairs, substitute.nvim, todo-comments, trouble.nvim |
 | Git | gitsigns, lazygit |
 | 세션과 기타 | auto-session |
@@ -144,14 +145,14 @@ leader 키는 `<Space>`입니다. 아래는 빠른 참고용입니다. `<leader>
 **LSP 서버**(`mason-lspconfig`로 자동 설치): `ts_ls`, `denols`, `html`, `cssls`,
 `tailwindcss`, `svelte`, `lua_ls`, `graphql`, `emmet_ls`, `prismals`, `pyright`.
 
-**도구**(`mason-tool-installer`로 자동 설치): `prettier`, `stylua`, `isort`,
+**도구**(`mason-tool-installer`로 자동 설치): `prettier`, `stylua`, `ruff`, `isort`,
 `black`, `pylint`, `eslint_d`.
 
 **포맷팅** — `conform.nvim`, 저장 시 실행(수동: `<leader>fo`):
 
 - JS / TS / CSS / HTML / JSON / YAML / Markdown / GraphQL → prettier
 - Lua → stylua(2칸 들여쓰기)
-- Python → isort + black
+- Python은 기본적으로 isort와 Black을 사용합니다. `pyproject.toml`에 `[tool.ruff.format]`을 선언하거나 `ruff.toml` 또는 `.ruff.toml`에 `[format]`을 선언하면 Ruff가 import 정렬과 포맷팅을 담당합니다. Ruff를 린트에만 사용하는 프로젝트는 기본 포매터를 유지합니다.
 
 **Lint** — `nvim-lint`, 진입 / 저장 / 삽입 모드 종료 시 실행(수동: `<leader>ll`):
 

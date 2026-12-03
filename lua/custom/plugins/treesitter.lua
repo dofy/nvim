@@ -1,8 +1,3 @@
--- nvim-treesitter `main` branch (required for Neovim 0.11+/0.12).
--- The old `master` branch API (require("nvim-treesitter.configs").setup) is gone:
---   - parsers are installed via require("nvim-treesitter").install{...}
---   - highlight/indent/folds are enabled per-buffer in a FileType autocmd
--- See: https://github.com/nvim-treesitter/nvim-treesitter/blob/main/README.md
 return {
   "nvim-treesitter/nvim-treesitter",
   branch = "main",
@@ -40,61 +35,48 @@ return {
       "c",
     }
 
-    require("nvim-treesitter").install(ensure_installed)
+    local function attach(buf)
+      local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+      if not vim.list_contains(ensure_installed, lang) or not pcall(vim.treesitter.start, buf, lang) then
+        return
+      end
+      if vim.treesitter.query.get(lang, "indents") then
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end
+    end
 
-    -- Enable treesitter highlight + indent + folds for installed languages.
-    -- (main branch requires you to opt in per-filetype yourself.)
     vim.api.nvim_create_autocmd("FileType", {
-      pattern = ensure_installed,
-      callback = function(args)
-        -- highlighting (provided by Neovim)
-        pcall(vim.treesitter.start, args.buf)
-        -- experimental treesitter indentation (provided by this plugin)
-        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      callback = function(ev)
+        attach(ev.buf)
       end,
     })
 
-    -- autotag is now configured standalone (no longer via nvim-treesitter configs)
+    local treesitter = require("nvim-treesitter")
+    local installed = treesitter.get_installed("parsers")
+    local missing = vim.tbl_filter(function(lang)
+      return not vim.list_contains(installed, lang)
+    end, ensure_installed)
+    if #missing > 0 then
+      -- Files opened during first-time installation have already fired FileType.
+      treesitter.install(missing):await(vim.schedule_wrap(function()
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+          if
+            vim.api.nvim_buf_is_loaded(buf)
+            and vim.list_contains(missing, vim.treesitter.language.get_lang(vim.bo[buf].filetype))
+          then
+            attach(buf)
+          end
+        end
+      end))
+    end
+
     require("nvim-ts-autotag").setup()
 
-    -- `incremental_selection` was removed from the main branch. Reimplement the
-    -- old keymaps (<C-space> to grow the selection to the parent node, <bs> to
-    -- shrink) with a small stack on top of the treesitter API.
-    local sel_stack = {}
-
-    local function select_range(srow, scol, erow, ecol)
-      vim.api.nvim_win_set_cursor(0, { srow + 1, scol })
-      vim.cmd("normal! v")
-      vim.api.nvim_win_set_cursor(0, { erow + 1, math.max(ecol - 1, 0) })
-    end
-
-    local function node_incremental()
-      local node = vim.treesitter.get_node()
-      if not node then
-        return
-      end
-      -- when already visually selecting, climb to the first ancestor whose
-      -- range is strictly larger than the node currently under the cursor
-      if vim.fn.mode():match("[vV\022]") then
-        local start = { node:range() }
-        while node:parent() and vim.deep_equal({ node:range() }, start) do
-          node = node:parent()
-        end
-      end
-      table.insert(sel_stack, { node:range() })
-      local r1, c1, r2, c2 = node:range()
-      select_range(r1, c1, r2, c2)
-    end
-
-    local function node_decremental()
-      table.remove(sel_stack)
-      local prev = sel_stack[#sel_stack]
-      if prev then
-        select_range(prev[1], prev[2], prev[3], prev[4])
-      end
-    end
-
-    vim.keymap.set({ "n", "x" }, "<C-space>", node_incremental, { desc = "TS: grow selection", silent = true })
-    vim.keymap.set("x", "<bs>", node_decremental, { desc = "TS: shrink selection", silent = true })
+    vim.keymap.set({ "n", "x" }, "<C-space>", function()
+      vim.treesitter.select("parent", vim.v.count1)
+    end, { desc = "TS: grow selection" })
+    vim.keymap.set("x", "<BS>", function()
+      vim.treesitter.select("child", vim.v.count1)
+    end, { desc = "TS: shrink selection" })
   end,
 }
